@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build every data structure with warnings as errors
+        run: make CXXFLAGS="-std=c++17 -O2 -Wall -Wextra -Werror"
+
+      - name: Run the demos under AddressSanitizer, LeakSanitizer and UBSan
+        run: make asan
+
+      - name: Check the position logic
+        run: |
+          ./bin/GenericSinglyLL | grep -qF '|51|-->|999|-->|111|-->|1000|-->NULL'
+          ./bin/GenericStack | grep -qF 'Popped float is : 20.25'

@@ -23,6 +23,9 @@ class Queue
         int Count;
     public:
         Queue();
+        ~Queue();
+        Queue(const Queue&) = delete;
+        Queue& operator=(const Queue&) = delete;
         void enqueue(T No);
         T dequeue();
         void Display();
@@ -35,6 +38,15 @@ Queue<T>::Queue()
 {
     first = NULL;
     Count = 0;
+}
+
+template<class T>
+Queue<T>::~Queue()
+{
+    while(first != NULL)
+    {
+        dequeue();
+    }
 }
 
 
@@ -60,6 +72,7 @@ void Queue<T>::enqueue(T No) //Insert Last
         Temp->next = newn;
         newn->next = NULL;
     }
+    Count++;
 }
 
 
@@ -67,13 +80,13 @@ void Queue<T>::enqueue(T No) //Insert Last
 template<class T>
 T Queue<T>::dequeue()
 {
-    T Value;
+    T Value = T();
     struct node<T>* Temp = first;
 
     if(first == NULL)
     {
         cout<<"Queue is already empty\n";
-        return -1;
+        return T();
     }
     else if(first->next == NULL)
     {
@@ -87,6 +100,7 @@ T Queue<T>::dequeue()
         first = first->next;
         delete(Temp);
     }
+    Count--;
     return Value;
 }
 
@@ -110,6 +124,12 @@ void Queue<T>::Display()
             Temp = Temp->next;
         }cout<<"Entry\n";
     }
+}
+
+template<class T>
+int Queue<T>::CountNode()
+{
+    return Count;
 }
 
 
@@ -148,6 +168,8 @@ int main()
     chRet = qobj2.dequeue();
     cout<<"Dequeued value is : "<<chRet<<"\n";
     qobj2.Display();
+
+    cout<<"Elements left in the char queue : "<<qobj2.CountNode()<<"\n";
 
     return 0;
 }
