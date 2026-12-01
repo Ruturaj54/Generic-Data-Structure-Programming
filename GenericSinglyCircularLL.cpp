@@ -1,7 +1,7 @@
 
 
 // ==================================================================================
-// ********************Genric SINGLY Circular Linear Linked List****************************
+// ********************Generic SINGLY Circular Linear Linked List****************************
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #include<iostream>
@@ -24,6 +24,9 @@ class SinglyCircular
         int Count;
     public:
         SinglyCircular();
+        ~SinglyCircular();
+        SinglyCircular(const SinglyCircular&) = delete;
+        SinglyCircular& operator=(const SinglyCircular&) = delete;
         void InsertFirst(T No);
         void InsertLast(T No);
         int CountNode();
@@ -40,6 +43,15 @@ SinglyCircular<T>::SinglyCircular()
     first = NULL;
     Tail = NULL;
     Count = 0;
+}
+
+template<class T>
+SinglyCircular<T>::~SinglyCircular()     // frees every node when the list goes out of scope
+{
+    while(first != NULL)
+    {
+        DeleteFirst();
+    }
 }
 
 template<class T>
@@ -162,6 +174,11 @@ void SinglyCircular<T>::Display()
 template<class T>
 int SinglyCircular<T>::CountNode()
 {
+    if(first == NULL)
+    {
+        Count = 0;
+        return 0;
+    }
     struct node<T>* Temp = first;
     Count = 0;
     do
@@ -187,7 +204,7 @@ void SinglyCircular<T>::InsertAtPos(T No ,int iPos)
     {
         InsertFirst(No);
     }
-    else if(iPos == Size)
+    else if(iPos == Size + 1)
     {
         InsertLast(No);
     }
@@ -217,7 +234,7 @@ void SinglyCircular<T>::DeleteAtPos(int iPos)
     int Size = 0;
     Size = CountNode();
 
-    if(iPos < 1 || iPos > Size + 1)
+    if(iPos < 1 || iPos > Size)
     {
         cout<<"Invalid Position..\n";
         return;
@@ -298,5 +315,18 @@ int main()
 
     iRet = sobj2.CountNode();
     cout<<"Number of Nodes are : "<<iRet<<"\n";
+    // Edge cases: insert at the last position and just after it, delete the last node, empty list
+    sobj.InsertAtPos(999,sobj.CountNode());      // goes in front of the current last node
+    sobj.InsertAtPos(1000,sobj.CountNode() + 1); // appends
+    sobj.Display();
+    sobj.DeleteAtPos(sobj.CountNode());
+    sobj.Display();
+    iRet = sobj.CountNode();
+    cout<<"Number of nodes after the edge cases : "<<iRet<<"\n";
+
+    SinglyCircular<int> empty;
+    cout<<"Nodes in an empty list : "<<empty.CountNode()<<"\n";
+    empty.DeleteAtPos(1);
+
     return 0;
 }

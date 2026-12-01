@@ -26,6 +26,9 @@ class DoublyCircular
         int Count;
     public:
         DoublyCircular();
+        ~DoublyCircular();
+        DoublyCircular(const DoublyCircular&) = delete;
+        DoublyCircular& operator=(const DoublyCircular&) = delete;
         void InsertFirst(T No);
         void InsertLast(T No);
         void DeleteFirst();
@@ -43,6 +46,15 @@ DoublyCircular<T>::DoublyCircular()
     Tail = NULL;
     Count = 0;
 
+}
+
+template<class T>
+DoublyCircular<T>::~DoublyCircular()     // frees every node when the list goes out of scope
+{
+    while(first != NULL)
+    {
+        DeleteFirst();
+    }
 }
 
 template<class T>
@@ -99,8 +111,6 @@ void DoublyCircular<T>::InsertLast(T No)
 template<class T>
 void DoublyCircular<T>::DeleteFirst()
 {
-    struct node<T>* Temp = first;
-
     if(first == NULL && Tail == NULL)
     {
         cout<<"Linked List is Empty...\n";
@@ -166,6 +176,11 @@ void DoublyCircular<T>::Display()
 template<class T>
 int DoublyCircular<T>::CountNode()
 {
+    if(first == NULL)
+    {
+        Count = 0;
+        return 0;
+    }
     struct node<T>* Temp = first;
     Count = 0;
     do
@@ -184,10 +199,6 @@ void DoublyCircular<T>::InsertAtPos(T No,int iPos)
     int Size = 0;
     Size = CountNode();
     struct node<T>* newn = NULL;
-    newn = new struct node<T>;
-    newn->data = No;
-    newn->next = NULL;
-    newn->prev = NULL;
 
     if(iPos < 1 || iPos > Size + 1)
     {
@@ -198,12 +209,17 @@ void DoublyCircular<T>::InsertAtPos(T No,int iPos)
     {
         InsertFirst(No);
     }
-    else if(iPos == Size)
+    else if(iPos == Size + 1)
     {
         InsertLast(No);
     }
     else
     {
+        newn = new struct node<T>;
+        newn->data = No;
+        newn->next = NULL;
+        newn->prev = NULL;
+
         for(int i = 1;i < iPos-1;i++)
         {
             Temp = Temp->next;
@@ -284,6 +300,19 @@ int main()
 
     dobj2.Display();
 
+
+    // Edge cases: insert at the last position and just after it, delete the last node, empty list
+    dobj.InsertAtPos(999,dobj.CountNode());      // goes in front of the current last node
+    dobj.InsertAtPos(1000,dobj.CountNode() + 1); // appends
+    dobj.Display();
+    dobj.DeleteAtPos(dobj.CountNode());
+    dobj.Display();
+    iRet = dobj.CountNode();
+    cout<<"Number of nodes after the edge cases : "<<iRet<<"\n";
+
+    DoublyCircular<int> empty;
+    cout<<"Nodes in an empty list : "<<empty.CountNode()<<"\n";
+    empty.DeleteAtPos(1);
 
     return 0;
 }

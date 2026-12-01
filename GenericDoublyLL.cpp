@@ -1,7 +1,7 @@
 
 
 // ==================================================================================
-// ********************Genric Doubly Linear Linked List****************************
+// ********************Generic Doubly Linear Linked List****************************
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #include<iostream>
@@ -24,6 +24,9 @@ class DoublyLL
         int Count;
     public:
         DoublyLL();
+        ~DoublyLL();
+        DoublyLL(const DoublyLL&) = delete;
+        DoublyLL& operator=(const DoublyLL&) = delete;
         void InsertFirst(T No);
         void InsertLast(T No);
         void Display();
@@ -40,6 +43,15 @@ DoublyLL<T>::DoublyLL()
 {
     first = NULL;
     Count = 0;
+}
+
+template<class T>
+DoublyLL<T>::~DoublyLL()     // frees every node when the list goes out of scope
+{
+    while(first != NULL)
+    {
+        DeleteFirst();
+    }
 }
 
 template<class T>
@@ -182,10 +194,6 @@ void DoublyLL<T>::InsertAtPos(T No,int iPos)
     Size = CountNode();
     struct node<T>* Temp = first;
     struct node<T>* newn = NULL;
-    newn = new struct node<T>;
-    newn->data = No;
-    newn->next = NULL;
-    newn->prev = NULL;
 
     if(iPos < 1 || iPos > Size + 1)
     {
@@ -196,12 +204,17 @@ void DoublyLL<T>::InsertAtPos(T No,int iPos)
     {
         InsertFirst(No);
     }
-    else if(iPos == Size)
+    else if(iPos == Size + 1)
     {
         InsertLast(No);
     }
     else
     {
+        newn = new struct node<T>;
+        newn->data = No;
+        newn->next = NULL;
+        newn->prev = NULL;
+
         for(int i = 1;i < iPos - 1;i++)
         {
             Temp = Temp->next;
@@ -284,6 +297,19 @@ int main()
     iRet = dobj2.CountNode();
     cout<<"Number of Node are : "<<iRet<<"\n";
 
+
+    // Edge cases: insert at the last position and just after it, delete the last node, empty list
+    dobj.InsertAtPos(999,dobj.CountNode());      // goes in front of the current last node
+    dobj.InsertAtPos(1000,dobj.CountNode() + 1); // appends
+    dobj.Display();
+    dobj.DeleteAtPos(dobj.CountNode());
+    dobj.Display();
+    iRet = dobj.CountNode();
+    cout<<"Number of nodes after the edge cases : "<<iRet<<"\n";
+
+    DoublyLL<int> empty;
+    cout<<"Nodes in an empty list : "<<empty.CountNode()<<"\n";
+    empty.DeleteAtPos(1);
 
     return 0;
 }

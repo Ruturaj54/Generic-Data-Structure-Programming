@@ -25,6 +25,9 @@ class SinglyLL
         int Count;
     public:
         SinglyLL();
+        ~SinglyLL();
+        SinglyLL(const SinglyLL&) = delete;
+        SinglyLL& operator=(const SinglyLL&) = delete;
         void InsertFirst(T No);
         void InsertLast(T No);
         void Display();
@@ -40,6 +43,15 @@ SinglyLL<T>::SinglyLL()
 {
     first = NULL;
     Count = 0;
+}
+
+template<class T>
+SinglyLL<T>::~SinglyLL()     // frees every node when the list goes out of scope
+{
+    while(first != NULL)
+    {
+        DeleteFirst();
+    }
 }
 
 template<class T>
@@ -179,7 +191,7 @@ void SinglyLL<T>::InsertAtPos(T No,int iPos)
     {
         InsertFirst(No);
     }
-    else if(iPos == Size)
+    else if(iPos == Size + 1)
     {
         InsertLast(No);
     }
@@ -275,5 +287,18 @@ int main()
     obj2.Display();
    
     
+    // Edge cases: insert at the last position and just after it, delete the last node, empty list
+    obj.InsertAtPos(999,obj.CountNode());      // goes in front of the current last node
+    obj.InsertAtPos(1000,obj.CountNode() + 1); // appends
+    obj.Display();
+    obj.DeleteAtPos(obj.CountNode());
+    obj.Display();
+    iRet = obj.CountNode();
+    cout<<"Number of nodes after the edge cases : "<<iRet<<"\n";
+
+    SinglyLL<int> empty;
+    cout<<"Nodes in an empty list : "<<empty.CountNode()<<"\n";
+    empty.DeleteAtPos(1);
+
     return 0;
 }

@@ -1,6 +1,6 @@
 
 //********************************************************************************
-//+++++++++++++++++++++++Genric Based Stack DataStructure++++++++++++++++++++++++++++
+//+++++++++++++++++++++++Generic Based Stack DataStructure++++++++++++++++++++++++++++
 //================================================================================
 
 #include<iostream>
@@ -22,8 +22,11 @@ class Stack
         int Count;
     public:
         Stack();
+        ~Stack();
+        Stack(const Stack&) = delete;
+        Stack& operator=(const Stack&) = delete;
         void Push(T No);
-        int Pop();
+        T Pop();
         void Display();
         int CountNode();
 };
@@ -36,10 +39,18 @@ Stack<T>::Stack()
 }
 
 template<class T>
+Stack<T>::~Stack()
+{
+    while(first != NULL)
+    {
+        Pop();
+    }
+}
+
+template<class T>
 void Stack<T>::Push(T No)
 {
     struct node<T>* newn = NULL;
-    struct node<T>* Temp = NULL;
     newn = new struct node<T> ;
     newn->data = No;
     newn->next = NULL;
@@ -54,24 +65,26 @@ void Stack<T>::Push(T No)
         first = newn;
     }
 
+    Count++;
 }
 
 
 template<class T>
-int Stack<T>::Pop()
+T Stack<T>::Pop()
 {
-    int Val = 0;
+    T Val = T();
     struct node<T> * Temp = first;
     if(first == NULL)
     {
         cout<<"Stack is Empty..\n";
-        return -1;
+        return T();     // no sentinel works for every T, so an empty stack gives a default value
     }
     else
     {
         Val = first->data;
         first = first->next;
         delete(Temp);
+        Count--;
 
     }
     return Val;
@@ -88,6 +101,12 @@ void Stack<T>::Display()
         cout<<"| "<<Temp->data<<" |\n";
         Temp = Temp->next;
     }cout<<"  NULL\n";
+}
+
+template<class T>
+int Stack<T>::CountNode()
+{
+    return Count;
 }
 
 int main()
@@ -114,6 +133,13 @@ int main()
 
 
 
+
+    // Pop returns T, so a float stack keeps the fraction
+    Stack<float> fobj;
+    fobj.Push(10.5);
+    fobj.Push(20.25);
+    cout<<"Popped float is : "<<fobj.Pop()<<"\n";
+    cout<<"Elements left : "<<fobj.CountNode()<<"\n";
 
     return 0;
 }
